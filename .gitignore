@@ -1,0 +1,11 @@
+.env
+node_modules
+__pycache__
+.venv
+*.db
+.dev-plan
+.DS_Store
+output/
+benchmark.py
+benchmark.md
+tests/test_benchmark.py

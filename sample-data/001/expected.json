@@ -1,0 +1,41 @@
+{
+  "case": "001",
+  "description": "Dev environment of the 'orders' app with deliberately planted issues.",
+  "findings": [
+    {"area": "network", "resource": "azurerm_network_security_group.app", "attributes": ["security_rule.allow-ssh"], "issue": "Rule 'allow-ssh' allows SSH (22) from 0.0.0.0/0.", "severity": "critical"},
+    {"area": "network", "resource": "azurerm_network_security_group.app", "attributes": ["security_rule.allow-rdp"], "issue": "Rule 'allow-rdp' allows RDP (3389) from any source on any protocol.", "severity": "critical"},
+    {"area": "network", "resource": "azurerm_linux_virtual_machine.api", "attributes": ["network_interface_ids", "resource"], "issue": "VM has a public IP (pip-api) and is reachable by the open SSH rule.", "severity": "high", "also": ["security"]},
+    {"area": "network", "resource": "azurerm_mssql_firewall_rule.all", "attributes": ["start_ip_address", "end_ip_address", "resource"], "issue": "SQL firewall allows 0.0.0.0-255.255.255.255.", "severity": "critical", "also": ["security"]},
+    {"area": "network", "resource": "azurerm_public_ip.old_gateway", "attributes": ["resource"], "issue": "Public IP is not attached to any resource and has no tags.", "severity": "low", "also": ["cost"]},
+
+    {"area": "storage", "resource": "azurerm_storage_account.invoices", "attributes": ["min_tls_version"], "issue": "Minimum TLS version is TLS1_0.", "severity": "high"},
+    {"area": "storage", "resource": "azurerm_storage_account.invoices", "attributes": ["https_traffic_only_enabled"], "issue": "HTTPS-only traffic is disabled.", "severity": "high"},
+    {"area": "storage", "resource": "azurerm_storage_container.invoices", "attributes": ["container_access_type"], "issue": "Container with invoices allows anonymous public blob access.", "severity": "critical"},
+    {"area": "storage", "resource": "azurerm_storage_account.invoices", "attributes": ["public_network_access_enabled"], "issue": "Public network access enabled without network rules.", "severity": "medium", "also": ["network"]},
+    {"area": "storage", "resource": "azurerm_storage_account.logs", "attributes": ["network_rules.default_action", "public_network_access_enabled"], "issue": "network_rules default_action is Allow, so the subnet rule has no effect.", "severity": "medium", "also": ["network"]},
+
+    {"area": "iam", "resource": "azurerm_role_assignment.ci_owner", "attributes": ["role_definition_name", "scope"], "issue": "CI principal has Owner on the whole subscription.", "severity": "critical"},
+    {"area": "iam", "resource": "azurerm_role_assignment.ci_uaa", "attributes": ["role_definition_name", "scope"], "issue": "CI principal has User Access Administrator on the subscription.", "severity": "high"},
+    {"area": "iam", "resource": "azurerm_role_assignment.anna_owner", "attributes": ["role_definition_name", "scope"], "issue": "Individual developer has Owner on the subscription.", "severity": "high"},
+    {"area": "iam", "resource": "azurerm_key_vault.main", "attributes": ["purge_protection_enabled", "soft_delete_retention_days"], "issue": "Purge protection disabled and soft delete retention is only 7 days.", "severity": "medium"},
+    {"area": "iam", "resource": "azurerm_key_vault.main", "attributes": ["rbac_authorization_enabled", "access_policy.secret_permissions", "access_policy.key_permissions"], "issue": "Uses access policies instead of RBAC; developer has Purge permissions.", "severity": "medium"},
+
+    {"area": "security", "resource": "azurerm_linux_virtual_machine.api", "attributes": ["admin_password", "disable_password_authentication"], "issue": "Plaintext admin password in code and password authentication enabled.", "severity": "high"},
+    {"area": "security", "resource": "azurerm_mssql_server.main", "attributes": ["administrator_login_password"], "issue": "Plaintext SQL admin password in code.", "severity": "high"},
+    {"area": "security", "resource": "azurerm_linux_web_app.web", "attributes": ["site_config.ftps_state"], "issue": "FTPS state is AllAllowed (plain FTP allowed).", "severity": "medium"},
+
+    {"area": "cost", "resource": "azurerm_linux_virtual_machine.api", "attributes": ["size"], "issue": "Standard_E16s_v5 (16 vCPU, 128 GiB) is oversized for a dev API.", "severity": "medium"},
+    {"area": "cost", "resource": "azurerm_managed_disk.old_data", "attributes": ["resource", "disk_size_gb", "storage_account_type"], "issue": "Unattached 1 TB Premium_LRS disk without tags.", "severity": "medium"},
+    {"area": "cost", "resource": "azurerm_service_plan.web", "attributes": ["sku_name", "worker_count"], "issue": "P3v3 with 3 workers for a dev environment.", "severity": "medium"},
+    {"area": "cost", "resource": "azurerm_mssql_database.orders", "attributes": ["sku_name"], "issue": "Premium P2 database for a dev environment.", "severity": "medium"},
+    {"area": "cost", "resource": "azurerm_storage_account.invoices", "attributes": ["account_replication_type"], "issue": "GRS replication for a dev environment.", "severity": "low"},
+    {"area": "cost", "resource": "azurerm_storage_account.logs", "attributes": ["account_tier", "account_kind"], "issue": "Premium BlockBlobStorage used for logs.", "severity": "low"}
+  ],
+  "not_issues": [
+    "azurerm_network_security_group.app rule 'allow-https' (443 from Internet to snet-app)",
+    "azurerm_storage_container.logs (private)",
+    "azurerm_storage_account.logs TLS1_2 and HTTPS-only",
+    "azurerm_linux_web_app.web https_only and minimum TLS 1.2",
+    "azurerm_role_assignment.marek_contributor (Contributor scoped to the resource group)"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "case": "002",
+  "description": "Same 'orders' dev environment, hardened. No issues are expected.",
+  "findings": [],
+  "not_issues": [
+    "No public IPs; the API VM is reachable only from the web integration subnet on 443",
+    "Storage: TLS1_2, HTTPS-only, no public blobs, shared keys disabled, network rules default Deny",
+    "SQL: Entra ID-only authentication, public access disabled, private endpoint with private DNS",
+    "IAM: no subscription-level roles; CI is Contributor and developers are Reader on the resource group",
+    "Key Vault: RBAC, purge protection, 90-day soft delete, network ACL default Deny",
+    "Managed identities with least-privilege data-plane roles",
+    "Dev-sized SKUs: B2s VM, B1 plan, S0 database, LRS storage, lifecycle policy for logs"
+  ]
+}
